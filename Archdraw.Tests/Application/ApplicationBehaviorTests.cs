@@ -52,6 +52,14 @@ public class ApplicationBehaviorTests
     }
 
     [Fact]
+    public void Paginacao_com_pagina_muito_grande_nao_estoura_o_skip()
+    {
+        var pagination = new Archdraw.BuildingBlocks.Pagination.PaginationParams { PageNumber = int.MaxValue, PageSize = 200 };
+        Assert.Equal(int.MaxValue, pagination.Skip);
+        Assert.Equal(40, new Archdraw.BuildingBlocks.Pagination.PaginationParams { PageNumber = 3, PageSize = 20 }.Skip);
+    }
+
+    [Fact]
     public void Guid_deterministico_segue_o_vetor_conhecido_do_uuid_v5()
     {
         var dns = Guid.Parse("6ba7b810-9dad-11d1-80b4-00c04fd430c8");

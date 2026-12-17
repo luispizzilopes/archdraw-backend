@@ -8,5 +8,5 @@ public class PaginationParams
 
     public int FinalSize => Math.Clamp(PageSize, 1, MaxSize);
     public int FinalPage => Math.Max(PageNumber, 1);
-    public int Skip => (FinalPage - 1) * FinalSize;
+    public int Skip => (int)Math.Min((long)(FinalPage - 1) * FinalSize, int.MaxValue);
 }
