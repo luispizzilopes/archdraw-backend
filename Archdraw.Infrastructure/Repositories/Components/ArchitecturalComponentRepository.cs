@@ -28,6 +28,9 @@ public class ArchitecturalComponentRepository(AppDbContext context) : IArchitect
             .Where(c => c.ProjectId == projectId && list.Contains(c.Id)).ToListAsync(ct);
     }
 
+    public Task<bool> ExistsAsync(Guid componentId, CancellationToken ct = default)
+        => context.ArchitecturalComponents.AnyAsync(c => c.Id == componentId, ct);
+
     public Task<int> CountUsagesAsync(Guid componentId, CancellationToken ct = default)
         => context.DiagramNodes.CountAsync(n => n.ComponentId == componentId, ct);
 

@@ -10,6 +10,8 @@ public interface IArchitecturalComponentRepository
 
     Task<IReadOnlyList<ArchitecturalComponent>> GetByIdsInProjectAsync(Guid projectId, IEnumerable<Guid> ids, CancellationToken ct = default);
 
+    Task<bool> ExistsAsync(Guid componentId, CancellationToken ct = default);
+
     Task<int> CountUsagesAsync(Guid componentId, CancellationToken ct = default);
 
     Task<IReadOnlyDictionary<Guid, int>> GetUsageCountsAsync(Guid projectId, CancellationToken ct = default);

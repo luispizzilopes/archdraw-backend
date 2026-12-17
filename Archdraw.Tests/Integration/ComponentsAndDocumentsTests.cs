@@ -34,6 +34,19 @@ public class ComponentsAndDocumentsTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Criar_componente_com_id_ja_usado_em_outro_projeto_retorna_conflito()
+    {
+        var user = await api.CreateUserAsync();
+        var projectA = await user.Client.CreateProjectAsync();
+        var projectB = await user.Client.CreateProjectAsync();
+        var componentId = await user.Client.CreateComponentAsync(projectA, "A");
+
+        var response = await user.Client.PostAsJsonAsync($"/api/v1/projects/{projectB}/components",
+            new { id = componentId, typeId = "microservice", properties = new { name = "B" } });
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Salvar_snapshot_nao_sobrescreve_o_componente_com_propriedades_obsoletas_do_no()
     {
         var user = await api.CreateUserAsync();
