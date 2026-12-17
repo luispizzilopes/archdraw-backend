@@ -19,7 +19,7 @@ public class CreateComponentUseCase(IUnitOfWork unitOfWork) : IUseCase
         if (project is null) return AppErrors.ProjectNotFound;
 
         var id = request.Id ?? Guid.NewGuid();
-        if ((await unitOfWork.ComponentRepository.GetByIdsInProjectAsync(projectId, [id], cancellationToken)).Count > 0)
+        if (await unitOfWork.ComponentRepository.ExistsAsync(id, cancellationToken))
             return Error.Conflict("Component.AlreadyExists", "Já existe um componente com este identificador.");
 
         var component = ArchitecturalComponent.Create(id, projectId, request.TypeId, request.Properties.ToDomain());
