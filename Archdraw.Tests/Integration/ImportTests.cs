@@ -127,6 +127,32 @@ public class ImportTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Arquivo_com_diagramas_de_id_repetido_e_rejeitado_com_400()
+    {
+        var user = await api.CreateUserAsync();
+        var diagram = new { id = "dg-dup", name = "Dup", description = "", level = "free", styleIds = Array.Empty<string>(), patternIds = Array.Empty<string>(),
+                            nodes = Array.Empty<object>(), edges = Array.Empty<object>() };
+        var response = await user.Client.PostAsJsonAsync("/api/v1/projects/import",
+            new { format = "archdraw.project", version = 1, project = new { id = "p-dup", name = "x" }, diagrams = new[] { diagram, diagram } });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Estilo_principal_repetido_nos_secundarios_nao_descarta_estilos_validos()
+    {
+        var user = await api.CreateUserAsync();
+        var response = await user.Client.PostAsJsonAsync("/api/v1/projects/import", new
+        {
+            format = "archdraw.project", version = 1,
+            project = new { id = "p-styles", name = "x", primaryStyleId = "microservices", secondaryStyleIds = new[] { "microservices", "event-driven", "event-driven", "layered", "hexagonal" } }
+        });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var projectId = (await response.ReadAsync()).GetProperty("projectId").GetGuid();
+        var project = await (await user.Client.GetAsync($"/api/v1/projects/{projectId}")).ReadAsync();
+        Assert.Equal(3, project.GetProperty("secondaryStyleIds").GetArrayLength());
+    }
+
+    [Fact]
     public async Task Arquivo_com_formato_desconhecido_e_rejeitado()
     {
         var user = await api.CreateUserAsync();

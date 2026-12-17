@@ -32,6 +32,9 @@ public class ImportProjectUseCase(IUnitOfWork unitOfWork) : IUseCase
         if (legacyDiagrams.Count > MaxDiagrams)
             return Error.Validation("Import.TooManyDiagrams", $"O arquivo excede o limite de {MaxDiagrams} diagramas.");
 
+        if (legacyDiagrams.Select(d => d.Id).Distinct().Count() != legacyDiagrams.Count)
+            return Error.Validation("Import.DuplicateDiagramIds", "O arquivo contém diagramas com identificadores repetidos.");
+
         var copies = new Dictionary<string, Guid>();
         Guid Map(string kind, string legacyId)
         {
@@ -48,8 +51,8 @@ public class ImportProjectUseCase(IUnitOfWork unitOfWork) : IUseCase
         var warnings = new List<string>();
         var legacy = request.Project;
 
-        var styles = (legacy.SecondaryStyleIds ?? []).Where(ArchitecturalCatalog.IsStyle).ToList();
         var primary = ArchitecturalCatalog.IsStyle(legacy.PrimaryStyleId) ? legacy.PrimaryStyleId : null;
+        var styles = (legacy.SecondaryStyleIds ?? []).Where(ArchitecturalCatalog.IsStyle).Distinct().Where(s => s != primary).ToList();
         if (legacy.PrimaryStyleId is not null && primary is null) warnings.Add($"Estilo principal desconhecido ignorado: {legacy.PrimaryStyleId}.");
 
         var project = Project.Create(projectId, userId, legacy.Name, legacy.Description, primary, styles.Take(Project.MaxSecondaryStyles));
