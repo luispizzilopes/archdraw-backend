@@ -17,7 +17,9 @@ public class DeleteProfilePhotoUseCase(UserManager<AppUser> userManager, IStorag
 
         var key = user.ProfilePhotoKey;
         user.ProfilePhotoKey = null;
-        await userManager.UpdateAsync(user);
+        var result = await userManager.UpdateAsync(user);
+        if (!result.Succeeded) return Services.IdentityErrorMapper.ToErrors(result);
+
         await storageService.DeletePublicAsync(key, cancellationToken);
         return Result.Success;
     }
